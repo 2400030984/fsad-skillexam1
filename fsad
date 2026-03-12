@@ -1,0 +1,78 @@
+package com.klef.fsad.exam;
+
+import java.util.Date;
+import jakarta.persistence.*;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@SpringBootApplication
+@RestController
+public class ClientDemo
+{
+
+    @Autowired
+    HospitalRepository repo;
+
+    public static void main(String[] args)
+    {
+        SpringApplication.run(ClientDemo.class,args);
+    }
+
+    // Insert Hospital Record
+    @PostMapping("/addhospital")
+    public String addHospital(@RequestBody Hospital h)
+    {
+        h.setDate(new Date());
+        repo.save(h);
+        return "Hospital Record Inserted Successfully";
+    }
+
+    // View Hospital Record by ID
+    @GetMapping("/gethospital/{id}")
+    public Hospital getHospital(@PathVariable int id)
+    {
+        return repo.findById(id).orElse(null);
+    }
+}
+
+@Entity
+@Table(name="hospital")
+class Hospital
+{
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
+
+    private String name;
+    private String description;
+    private String status;
+
+    @Temporal(TemporalType.DATE)
+    private Date date;
+
+    public Hospital(){}
+
+    public int getId(){ return id; }
+    public void setId(int id){ this.id=id; }
+
+    public String getName(){ return name; }
+    public void setName(String name){ this.name=name; }
+
+    public String getDescription(){ return description; }
+    public void setDescription(String description){ this.description=description; }
+
+    public String getStatus(){ return status; }
+    public void setStatus(String status){ this.status=status; }
+
+    public Date getDate(){ return date; }
+    public void setDate(Date date){ this.date=date; }
+}
+
+@Repository
+interface HospitalRepository extends JpaRepository<Hospital,Integer>
+{
+}
